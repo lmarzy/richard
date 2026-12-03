@@ -6,7 +6,7 @@
     <title>B Studio Daily Products</title>
     <link rel="icon" type="image/png" href="assets/logo-trans.png">
     <link rel="apple-touch-icon" href="assets/logo-trans.png">
-    <link rel="stylesheet" href="styles.css?v=pdf-export-1">
+    <link rel="stylesheet" href="styles.css?v=order-toolbar-1">
   </head>
   <body>
     <main class="app-shell">
@@ -46,19 +46,18 @@
             <button id="cancelEdit" class="ghost-button" type="button" hidden>Cancel Edit</button>
           </form>
 
-          <section class="panel document-panel" aria-labelledby="document-title">
-            <div class="panel-heading inline-heading">
-              <div>
-                <h2 id="document-title">Document Contents</h2>
-              </div>
-              <div class="document-actions">
+          <section class="panel document-panel" aria-label="Document contents">
+            <div class="document-actions">
+              <div class="document-action-group" role="group" aria-label="Draft and list actions">
                 <button id="saveDraft" class="ghost-button" type="button" disabled>Save Draft</button>
                 <button id="loadDraft" class="ghost-button" type="button">Load Draft</button>
                 <button id="clearList" class="ghost-button danger-button" type="button" disabled>Clear List</button>
+              </div>
+              <div class="document-action-group" role="group" aria-label="Download options">
                 <button id="downloadDoc" class="secondary-button" type="button" disabled>Download Word</button>
                 <button id="downloadPdf" class="secondary-button" type="button" disabled>Download PDF</button>
-                <input id="draftFile" class="visually-hidden" type="file" accept="application/json">
               </div>
+              <input id="draftFile" class="visually-hidden" type="file" accept="application/json">
             </div>
 
             <p id="draftStatus" class="draft-status" aria-live="polite"></p>
