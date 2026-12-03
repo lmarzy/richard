@@ -739,7 +739,18 @@ function createPdf(date, productItems) {
   for (const group of groupProductsByTitle(productItems)) {
     y += 6;
     write(group.title, 15, true);
-    for (const { customer, items } of group.customers) {
+    for (const [index, { customer, items }] of group.customers.entries()) {
+      if (index > 0) {
+        if (y + 18 > bottom) {
+          pdf.addPage();
+          y = margin;
+        } else {
+          y += 3;
+          pdf.setDrawColor(185, 185, 185);
+          pdf.line(margin, y, margin + width, y);
+          y += 3;
+        }
+      }
       y += 3;
       const addressLines = customerAddressLines(customer);
       if (addressLines.length) {

@@ -549,6 +549,12 @@ button:disabled {
     break-after: avoid;
   }
 
+  .customer-group + .customer-group {
+    border-top: 1px solid #b9b9b9;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
   .customer-block,
   .product-card {
     margin-bottom: 8px;
