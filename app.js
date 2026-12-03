@@ -5,6 +5,8 @@ const fieldContainer = document.querySelector("#fieldContainer");
 const productList = document.querySelector("#productList");
 const emptyState = document.querySelector("#emptyState");
 const downloadButton = document.querySelector("#downloadDoc");
+const downloadPdfButton = document.querySelector("#downloadPdf");
+const printTitle = document.querySelector("#printTitle");
 const saveDraftButton = document.querySelector("#saveDraft");
 const loadDraftButton = document.querySelector("#loadDraft");
 const clearListButton = document.querySelector("#clearList");
@@ -344,6 +346,14 @@ downloadButton.addEventListener("click", () => {
   downloadBlob(docxBlob, `DAILY-ORDER-FORM-${formatFilenameDate(documentDateInput.value)}.docx`);
 });
 
+downloadPdfButton.addEventListener("click", () => {
+  if (!products.length) return;
+
+  const date = documentDateInput.value;
+  printTitle.textContent = date ? `Products for ${formatDate(date)}` : "Daily Products";
+  window.print();
+});
+
 saveDraftButton.addEventListener("click", () => {
   if (!products.length) return;
 
@@ -398,6 +408,7 @@ function renderProducts() {
   productList.innerHTML = "";
   emptyState.hidden = products.length > 0;
   downloadButton.disabled = products.length === 0;
+  downloadPdfButton.disabled = products.length === 0;
   saveDraftButton.disabled = products.length === 0;
   clearListButton.disabled = products.length === 0;
 
