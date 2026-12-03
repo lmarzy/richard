@@ -56,7 +56,7 @@
                 <button id="loadDraft" class="ghost-button" type="button">Load Draft</button>
                 <button id="clearList" class="ghost-button danger-button" type="button" disabled>Clear List</button>
                 <button id="downloadDoc" class="secondary-button" type="button" disabled>Download Word</button>
-                <button id="downloadPdf" class="secondary-button" type="button" disabled>Save as PDF</button>
+                <button id="downloadPdf" class="secondary-button" type="button" disabled>Download PDF</button>
                 <input id="draftFile" class="visually-hidden" type="file" accept="application/json">
               </div>
             </div>
@@ -74,6 +74,9 @@
       </section>
     </main>
 
-    <script src="app.js?v=pdf-export-1"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"
+      integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3"
+      crossorigin="anonymous"></script>
+    <script defer src="app.js?v=pdf-download-1"></script>
   </body>
 </html>

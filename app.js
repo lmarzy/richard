@@ -350,8 +350,21 @@ downloadPdfButton.addEventListener("click", () => {
   if (!products.length) return;
 
   const date = documentDateInput.value;
-  printTitle.textContent = date ? `Products for ${formatDate(date)}` : "Daily Products";
-  window.print();
+  const filename = `DAILY-ORDER-FORM-${formatFilenameDate(date)}`;
+  if (!window.jspdf?.jsPDF) {
+    printTitle.textContent = date ? `Products for ${formatDate(date)}` : "Daily Products";
+    const previousTitle = document.title;
+    document.title = filename;
+    try {
+      window.print();
+    } finally {
+      document.title = previousTitle;
+    }
+    return;
+  }
+
+  const pdf = createPdf(date, products);
+  downloadBlob(pdf.output("blob"), `${filename}.pdf`);
 });
 
 saveDraftButton.addEventListener("click", () => {
@@ -701,6 +714,50 @@ productList.addEventListener("click", (event) => {
   }
 });
 
+function createPdf(date, productItems) {
+  const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+  const margin = 15;
+  const width = pdf.internal.pageSize.getWidth() - margin * 2;
+  const bottom = pdf.internal.pageSize.getHeight() - margin;
+  let y = margin;
+
+  function write(text, size = 11, bold = false) {
+    const lineHeight = size * 0.45;
+    pdf.setFont("helvetica", bold ? "bold" : "normal");
+    pdf.setFontSize(size);
+    for (const line of pdf.splitTextToSize(text, width)) {
+      if (y + lineHeight > bottom) {
+        pdf.addPage();
+        y = margin;
+      }
+      pdf.text(line, margin, y, { baseline: "top" });
+      y += lineHeight;
+    }
+  }
+
+  write(date ? `Products for ${formatDate(date)}` : "Daily Products", 20, true);
+  for (const group of groupProductsByTitle(productItems)) {
+    y += 6;
+    write(group.title, 15, true);
+    for (const { customer, items } of group.customers) {
+      y += 3;
+      for (const product of items) {
+        const leading = leadingFields(product.fields, product.productTypeId);
+        const remaining = product.fields.filter((field) =>
+          field.id !== "postage" && !isLeadingField(field, product.productTypeId));
+        for (const field of leading) write(`${field.label}: ${field.value}`);
+        write(`Quantity: ${product.quantity ?? 1}`);
+        for (const field of remaining) write(`${field.label}: ${field.value}`);
+        y += 2;
+      }
+      const postage = customerPostage(items);
+      if (postage) write(`Postage: ${postage}`);
+      for (const line of customerAddressLines(customer)) write(line);
+    }
+  }
+  return pdf;
+}
+
 function createDocx({ date, products }) {
   const prettyDate = formatDate(date);
   const documentXml = buildDocumentXml(prettyDate, products);
@@ -821,21 +878,26 @@ function fieldParagraph(label, value) {
   </w:p>`;
 }
 
-function postageParagraph(items) {
+function customerPostage(items) {
   const postageValues = items
     .map((item) => item.fields.find((field) => field.id === "postage")?.value || "")
     .filter(Boolean);
-  const uniquePostageValues = [...new Set(postageValues)];
+  return [...new Set(postageValues)].join(" / ");
+}
 
-  if (!uniquePostageValues.length) return "";
-  return fieldParagraph("Postage", uniquePostageValues.join(" / "));
+function postageParagraph(items) {
+  const postage = customerPostage(items);
+  return postage ? fieldParagraph("Postage", postage) : "";
+}
+
+function customerAddressLines(customer) {
+  const name = customer.find((field) => field.id === "customerName")?.value || "";
+  const address = customer.find((field) => field.id === "customerAddress")?.value || "";
+  return [name, ...address.split(/\r?\n/).map((line) => line.trim())].filter(Boolean);
 }
 
 function customerParagraphs(customer) {
-  const name = customer.find((field) => field.id === "customerName")?.value || "";
-  const address = customer.find((field) => field.id === "customerAddress")?.value || "";
-  const lines = [name, ...address.split(/\r?\n/).map((line) => line.trim())].filter(Boolean);
-  return lines.map((line) => paragraph(line, "Customer")).join("");
+  return customerAddressLines(customer).map((line) => paragraph(line, "Customer")).join("");
 }
 
 function buildStylesXml() {
