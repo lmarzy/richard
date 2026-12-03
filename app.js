@@ -385,6 +385,15 @@ draftFileInput.addEventListener("change", async () => {
   }
 });
 
+function isLeadingField(field, productTypeId) {
+  return field.id === "description" || (productTypeId === "christmas-sacks" && field.id === "name");
+}
+
+function leadingFields(fields, productTypeId) {
+  return fields.filter((field) => isLeadingField(field, productTypeId))
+    .sort((a, b) => (a.id === "description" ? -1 : b.id === "description" ? 1 : 0));
+}
+
 function renderProducts() {
   productList.innerHTML = "";
   emptyState.hidden = products.length > 0;
@@ -415,12 +424,12 @@ function renderProducts() {
                     </div>
                   </div>
                   <div class="details">
-                    ${product.fields.filter((field) => field.id === "description").map((field) => `<div class="detail description-detail"><strong>${escapeHtml(field.label)}</strong><span>${escapeHtml(field.value)}</span></div>`).join("")}
+                    ${leadingFields(product.fields, product.productTypeId).map((field) => `<div class="detail description-detail"><strong>${escapeHtml(field.label)}</strong><span>${escapeHtml(field.value)}</span></div>`).join("")}
                     <div class="detail">
                       <strong>Quantity</strong>
                       <span>${product.quantity ?? 1}</span>
                     </div>
-                    ${product.fields.filter((field) => field.id !== "description").map((field) => `
+                    ${product.fields.filter((field) => !isLeadingField(field, product.productTypeId)).map((field) => `
                       <div class="detail ${field.id === "description" ? "description-detail" : ""}">
                         <strong>${escapeHtml(field.label)}</strong>
                         <span>${escapeHtml(field.value)}</span>
@@ -530,12 +539,12 @@ function renderSelectedProductFields() {
   const quantityLabel = document.createElement("label");
   quantityLabel.htmlFor = "quantity";
   quantityLabel.innerHTML = `<span>Quantity</span><input id="quantity" name="quantity" type="number" min="1" max="9007199254740991" step="1" value="1" required>`;
-  productType.fields.filter((field) => field.id === "description").forEach((field) => {
+  leadingFields(productType.fields, productType.id).forEach((field) => {
     fieldContainer.append(createFieldControl(field));
   });
   fieldContainer.append(quantityLabel);
 
-  productType.fields.filter((field) => field.id !== "description").forEach((field) => {
+  productType.fields.filter((field) => !isLeadingField(field, productType.id)).forEach((field) => {
     fieldContainer.append(createFieldControl(field));
   });
 
@@ -714,9 +723,9 @@ function buildDocumentXml(prettyDate, products) {
     ${group.customers.map((customerGroup, customerIndex) => `
       ${customerIndex > 0 ? paragraph("", "CustomerSeparator") : ""}
       ${customerGroup.items.map((product, productIndex) => `
-        ${product.fields.filter((field) => field.id === "description").map((field) => fieldParagraph(field.label, field.value)).join("")}
+        ${leadingFields(product.fields, product.productTypeId).map((field) => fieldParagraph(field.label, field.value)).join("")}
         ${fieldParagraph("Quantity", product.quantity ?? 1)}
-        ${product.fields.filter((field) => field.id !== "postage" && field.id !== "description").map((field) => fieldParagraph(field.label, field.value)).join("")}
+        ${product.fields.filter((field) => field.id !== "postage" && !isLeadingField(field, product.productTypeId)).map((field) => fieldParagraph(field.label, field.value)).join("")}
         ${productIndex < customerGroup.items.length - 1 ? paragraph("", "ItemGap") : ""}
       `).join("")}
       ${postageParagraph(customerGroup.items)}
