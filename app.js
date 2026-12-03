@@ -741,6 +741,12 @@ function createPdf(date, productItems) {
     write(group.title, 15, true);
     for (const { customer, items } of group.customers) {
       y += 3;
+      const addressLines = customerAddressLines(customer);
+      if (addressLines.length) {
+        write("Customer", 11, true);
+        for (const line of addressLines) write(line);
+        y += 2;
+      }
       for (const product of items) {
         const leading = leadingFields(product.fields, product.productTypeId);
         const remaining = product.fields.filter((field) =>
@@ -752,7 +758,6 @@ function createPdf(date, productItems) {
       }
       const postage = customerPostage(items);
       if (postage) write(`Postage: ${postage}`);
-      for (const line of customerAddressLines(customer)) write(line);
     }
   }
   return pdf;
